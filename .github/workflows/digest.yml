@@ -1,0 +1,51 @@
+name: Personal daily digest
+on:
+  schedule:
+    - cron: '0 9 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      deliver:
+        description: Send the digest to your WhatsApp agent
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: personal-daily-digest
+  cancel-in-progress: false
+jobs:
+  digest:
+    if: github.event_name == 'workflow_dispatch' || vars.DIGEST_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: .delivery
+          key: digest-delivery-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: digest-delivery-
+      - name: Generate digest and optionally deliver
+        env:
+          WHATSAPP_API_TOKEN: ${{ secrets.WHATSAPP_API_TOKEN }}
+          WHATSAPP_USER_ID: ${{ secrets.WHATSAPP_USER_ID }}
+          WHATSAPP_DELIVERY_VERIFIED: ${{ vars.WHATSAPP_DELIVERY_VERIFIED }}
+          DELIVER: ${{ github.event_name == 'schedule' || inputs.deliver }}
+        run: python digest.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .delivery
+          key: digest-delivery-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Save preview for review
+        if: github.event_name == 'workflow_dispatch' && !inputs.deliver
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-digest-preview
+          path: digest.txt
+          retention-days: 1
