@@ -1,0 +1,35 @@
+name: Test WhatsApp digest
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: personal-daily-digest
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: .delivery
+          key: digest-delivery-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: digest-delivery-
+      - name: Send one explicitly requested test digest
+        env:
+          WHATSAPP_API_TOKEN: ${{ secrets.WHATSAPP_API_TOKEN }}
+          WHATSAPP_USER_ID: ${{ secrets.WHATSAPP_USER_ID }}
+          WHATSAPP_DELIVERY_VERIFIED: 'true'
+          DELIVER: 'true'
+        run: python digest.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .delivery
+          key: digest-delivery-${{ github.run_id }}-${{ github.run_attempt }}
