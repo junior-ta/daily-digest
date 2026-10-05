@@ -1,0 +1,40 @@
+name: Connect WhatsApp
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Find recipient from your hello
+        env:
+          WHATSAPP_API_TOKEN: ${{ secrets.WHATSAPP_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, re, sys
+          from whatsapp import request, sender_ids, config
+          try:
+              ids = sender_ids(request('GET', '/updates?offset=0&limit=50&timeout=0', config()))
+          except Exception as error:
+              if isinstance(error, RuntimeError):
+                  print(str(error))
+              else:
+                  print('Recipient discovery failed. Check the official API manual.')
+              sys.exit(1)
+          if len(ids) != 1:
+              print('Expected one sender. Send hello from your account and check API documentation.')
+              sys.exit(1)
+          recipient = ids.pop()
+          if not re.fullmatch(r'user:[A-Za-z0-9_:+.=-]{1,256}', recipient):
+              print('Unexpected recipient format. Check API documentation.')
+              sys.exit(1)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('## WhatsApp recipient found' + chr(10)*2 + 'Save this as the WHATSAPP_USER_ID repository secret:' + chr(10)*2 + recipient + chr(10)*2 + 'No messages sent.' + chr(10))
+          print('Recipient found. See the private workflow summary. No messages sent.')
+          PY
