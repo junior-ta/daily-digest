@@ -3,6 +3,12 @@ on:
   schedule:
     - cron: '0 9 * * *'
       timezone: America/New_York
+    # Catch missed scheduler triggers; the cached daily ledger prevents ordinary
+    # repeat delivery. These are trigger fallbacks, not retries of uncertain sends.
+    - cron: '17,37 9 * * *'
+      timezone: America/New_York
+    - cron: '17 10 * * *'
+      timezone: America/New_York
   workflow_dispatch:
     inputs:
       deliver:
