@@ -13,8 +13,12 @@ ROOT = Path(__file__).resolve().parent
 class DigestError(ValueError):
     """Safe diagnostic for workflow logs."""
 
+def delivery_marker(today):
+    suffix = '-schedule-test' if os.environ.get('SCHEDULE_DELIVERY_TEST') == 'true' and today.isoformat() == '2026-10-06' else ''
+    return ROOT / '.delivery' / f'{today.isoformat()}{suffix}.json'
+
 def delivery_done(today):
-    marker = ROOT / '.delivery' / f'{today.isoformat()}.json'
+    marker = delivery_marker(today)
     if not marker.exists():
         return False
     state = json.loads(marker.read_text(encoding='utf-8'))
@@ -69,7 +73,7 @@ def deliver(text, today):
     chunks = split_messages(text)
     ledger = ROOT / '.delivery'
     ledger.mkdir(exist_ok=True)
-    marker = ledger / f'{today.isoformat()}.json'
+    marker = delivery_marker(today)
     if delivery_done(today):
         return False
     state = {'date': today.isoformat(), 'status': 'started', 'accepted_parts': 0, 'parts': len(chunks)}
