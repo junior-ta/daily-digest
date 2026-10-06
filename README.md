@@ -95,3 +95,38 @@ WhatsApp before retrying a failed or partial delivery.
 - whatsapp.py: private token setup, recipient discovery and test
 - test_digest.py: date/filter/delivery checks
 - .github/workflows/digest.yml: disabled-by-default schedule
+
+## External scheduling fallback (prepared; not activated)
+
+GitHub's native schedule has missed morning triggers despite successful manual
+workflow delivery. Until a real scheduled delivery is verified, this setup is
+not considered operational for morning delivery.
+
+A free cron-job.org job can trigger the existing workflow using GitHub's
+workflow-dispatch API. Account setup and a new credential are required; no
+credential is included here and no external job has been activated.
+
+| Setting | Value |
+| --- | --- |
+| Schedule | Every day at 09:00 |
+| Timezone | America/New_York |
+| Method | POST |
+| URL | https://api.github.com/repos/junior-ta/daily-digest/actions/workflows/digest.yml/dispatches |
+| Accept header | application/vnd.github+json |
+| Content-Type header | application/json |
+| X-GitHub-Api-Version header | 2026-03-10 |
+| Authorization header | Bearer followed by the private GitHub token |
+| Body | `{"ref":"main","inputs":{"deliver":true}}` |
+
+Create a fine-grained GitHub token restricted to junior-ta/daily-digest with
+Actions read/write and the automatically required Metadata read permission.
+Store it directly in the scheduler's private Authorization header. Do not paste
+it into chat or commit it. No WhatsApp token needs to leave GitHub.
+
+Verification must use an actual future scheduler execution, its HTTP response,
+the corresponding new GitHub run, and WhatsApp acceptance. An API test button
+or manual GitHub run alone does not verify the clock. GitHub may still delay
+runner assignment; dispatch avoids dependence on its native cron trigger.
+
+Official references: https://cron-job.org/en/faq/ and
+https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event
