@@ -64,11 +64,22 @@ class DigestTests(unittest.TestCase):
             with patch('digest.ROOT', Path(folder)), patch.dict('os.environ', {'WHATSAPP_DELIVERY_VERIFIED': 'true'}):
                 with patch('digest.whatsapp_config', return_value={'WHATSAPP_API_TOKEN': 'fake', 'WHATSAPP_USER_ID': 'user:test'}):
                     with patch('digest.whatsapp_request', side_effect=RuntimeError('unknown outcome')) as network:
-                        with self.assertRaises(RuntimeError):
+                        with self.assertRaises(ValueError):
                             deliver('test', date(2026, 10, 4))
                         with self.assertRaises(ValueError):
                             deliver('test', date(2026, 10, 4))
                         self.assertEqual(network.call_count, 1)
+
+    def test_accepted_delivery_is_successful_noop(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / '.delivery').mkdir()
+            (root / '.delivery' / '2026-10-06.json').write_text(json.dumps({'status': 'accepted'}))
+            with patch('digest.ROOT', root), patch.dict('os.environ', {'WHATSAPP_DELIVERY_VERIFIED': 'true'}):
+                with patch('digest.whatsapp_config', return_value={'WHATSAPP_API_TOKEN': 'fake', 'WHATSAPP_USER_ID': 'user:test'}):
+                    with patch('digest.whatsapp_request') as network:
+                        self.assertFalse(deliver('duplicate', date(2026, 10, 6)))
+                        network.assert_not_called()
 
 if __name__ == '__main__':
     unittest.main()
