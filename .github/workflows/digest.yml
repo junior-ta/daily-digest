@@ -3,6 +3,8 @@ on:
   schedule:
     # UTC heartbeat; Python checks America/New_York and its daylight saving time.
     # Hourly recovery continues if GitHub delays or drops a morning trigger.
+    # One-time scheduled verification: October 6, 2026, 10:37 EDT.
+    - cron: '37 14 6 10 *'
     - cron: '7 * * * *'
     - cron: '27,47 13,14 * * *'
   workflow_dispatch:
@@ -39,11 +41,6 @@ jobs:
           WHATSAPP_DELIVERY_VERIFIED: ${{ vars.WHATSAPP_DELIVERY_VERIFIED }}
           DELIVER: ${{ github.event_name == 'schedule' || inputs.deliver }}
         run: python digest.py
-      - uses: actions/cache/save@v4
-        if: always()
-        with:
-          path: .delivery
-          key: digest-delivery-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Save preview for review
         if: github.event_name == 'workflow_dispatch' && !inputs.deliver
         uses: actions/upload-artifact@v4
@@ -51,3 +48,8 @@ jobs:
           name: daily-digest-preview
           path: digest.txt
           retention-days: 1
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .delivery
+          key: digest-delivery-${{ github.run_id }}-${{ github.run_attempt }}
