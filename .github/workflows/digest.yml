@@ -1,14 +1,10 @@
 name: Personal daily digest
 on:
   schedule:
-    - cron: '0 9 * * *'
-      timezone: America/New_York
-    # Catch missed scheduler triggers; the cached daily ledger prevents ordinary
-    # repeat delivery. These are trigger fallbacks, not retries of uncertain sends.
-    - cron: '17,37 9 * * *'
-      timezone: America/New_York
-    - cron: '17 10 * * *'
-      timezone: America/New_York
+    # UTC heartbeat; Python checks America/New_York and its daylight saving time.
+    # Hourly recovery continues if GitHub delays or drops a morning trigger.
+    - cron: '7 * * * *'
+    - cron: '27,47 13,14 * * *'
   workflow_dispatch:
     inputs:
       deliver:
