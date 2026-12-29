@@ -1,10 +1,10 @@
-# Personal daily digest — free public sources
+# Personal daily digest
 
 Daily WhatsApp briefing at 9 AM America/New_York. No paid AI or sports-data
-API is used. GitHub Actions runs within the account's included quota;
-scheduled jobs can be delayed. WhatsApp's own account/API terms still apply.
+API is used. 
+I used GitHub Actions and my WhatsApp's own account.
 
-## Contents
+## My Contents
 
 1. Your event reminders within seven days, including ongoing events.
 2. Yesterday's results and today's sports: configured NBA teams, Shelton/Sinner,
@@ -14,24 +14,12 @@ scheduled jobs can be delayed. WhatsApp's own account/API terms still apply.
 4. AI/SWE/hardware/open-source headlines from OpenAI, Hugging Face, GitHub,
    NVIDIA and Microsoft Developer.
 
-Outlook is excluded. Dates use October–December 2026 and January 2027.
-TechXchange uses your supplied October 24–29 range. These are user-supplied
-reminders, not verified institutional deadlines. No other account actions
-are available; only your requested WhatsApp delivery is implemented.
-
-## Coverage
-
-Sports use ESPN's public, undocumented scoreboard endpoints. These can change
-or omit events. Cameroon women/youth and some friendlies may be absent;
-tennis TBD players cannot be matched to favorites. The digest notes coverage
-limits and failures. No matches listed means absent from the source, not
-proof there is no match. All Champions League entries from its dedicated
-feed are included; duplicate games are removed and times converted to ET.
 
 News is linked headlines from the last 48 hours, selected using recency and
 keywords. This is a headline briefing, not AI analysis, independent fact
 checking, or an exhaustive ranking of importance. Cameroon headlines retain
-the publisher's French. Failed sources are marked unavailable.
+the publisher's French. 
+Failed sources are marked unavailable.
 
 ## Local checks
 
