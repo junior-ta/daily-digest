@@ -51,7 +51,7 @@ python whatsapp.py send
 ```
 
 Setup uses hidden token input; discovery saves your recipient in ignored .env
-without printing message contents. Never commit .env or paste tokens into chat.
+without printing message contents.
 Confirm the test appears in your WhatsApp chat; HTTP acceptance is not a receipt.
 
 ## GitHub setup
@@ -84,13 +84,12 @@ WhatsApp before retrying a failed or partial delivery.
 - test_digest.py: date/filter/delivery checks
 - .github/workflows/digest.yml: disabled-by-default schedule
 
-## External scheduling fallback (prepared; not activated)
+## External scheduling
 
 GitHub's native schedule has missed morning triggers despite successful manual
-workflow delivery. Until a real scheduled delivery is verified, this setup is
-not considered operational for morning delivery.
+workflow delivery.
 
-A free cron-job.org job can trigger the existing workflow using GitHub's
+So I opted for, a free cron-job.org job can trigger the existing workflow using GitHub's
 workflow-dispatch API. Account setup and a new credential are required; no
 credential is included here and no external job has been activated.
 
@@ -99,7 +98,7 @@ credential is included here and no external job has been activated.
 | Schedule | Every day at 09:00 |
 | Timezone | America/New_York |
 | Method | POST |
-| URL | https://api.github.com/repos/junior-ta/daily-digest/actions/workflows/digest.yml/dispatches |
+| URL | https://api.github.com/repos/junior-ta/daily-digest/actions/workflows/digest.yml/dispatches (change the url if you fork the repo)|
 | Accept header | application/vnd.github+json |
 | Content-Type header | application/json |
 | X-GitHub-Api-Version header | 2026-03-10 |
