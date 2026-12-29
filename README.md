@@ -6,7 +6,7 @@ I used GitHub Actions and my WhatsApp's own account.
 
 ## My Contents
 
-1. Your event reminders within seven days, including ongoing events.
+1. Event reminders within seven days, including ongoing events.
 2. Yesterday's results and today's sports: configured NBA teams, Shelton/Sinner,
    Grand Slam singles quarterfinals onward, Barcelona, Manchester City, Cameroon
    and UEFA Champions League.
@@ -38,10 +38,10 @@ WHATSAPP_DELIVERY_VERIFIED=true.
 
 ## WhatsApp setup
 
-The API protocol follows your supplied prior conversation. The official manual
-link could not be retrieved during preparation. Confirm host/authentication/
-payload against that manual before using your token. No secrets are committed.
-
+The API protocol follows WhatsApp documentation rules. 
+Get your WHATSAPP_API_TOKEN from the App on your phone
+   
+To get your user id (WHATSAPP_USER_ID)
 Send the agent hello, then locally run:
 
 ```powershell
@@ -50,8 +50,6 @@ python whatsapp.py discover
 python whatsapp.py send
 ```
 
-Setup uses hidden token input; discovery saves your recipient in ignored .env
-without printing message contents.
 Confirm the test appears in your WhatsApp chat; HTTP acceptance is not a receipt.
 
 ## GitHub setup
